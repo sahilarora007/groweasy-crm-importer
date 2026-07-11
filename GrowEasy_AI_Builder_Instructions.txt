@@ -1,0 +1,128 @@
+AI Builder Instructions – GrowEasy CSV Importer
+
+Goal
+
+Build a simple, clean AI-powered CSV importer. Focus on intelligent
+field mapping, not complex architecture.
+
+Tech Stack
+
+-   Frontend: Next.js + TypeScript + Tailwind CSS
+-   Backend: Node.js + Express
+-   CSV Parsing: PapaParse
+-   AI: Groq API (LPU inference) using a fast Llama model for structured
+    JSON output
+-   Validation: Zod
+
+Workflow
+
+1.  User uploads a CSV.
+2.  Parse the CSV and show a preview table.
+3.  Do not call AI yet.
+4.  User clicks Confirm Import.
+5.  Backend receives parsed records.
+
+Smart Field Mapping
+
+First, try to map columns using a simple synonym dictionary.
+
+Examples:
+
+Name: - name - full_name - customer - client - contact
+
+Email: - email - email_address - mail
+
+Phone: - phone - mobile - mobile_number - cell - contact_no
+
+Company: - company - organisation - organization
+
+Notes: - remarks - notes - comments - discussion
+
+Owner: - owner - sales_rep - assigned_to
+
+If a column matches confidently, map it directly without AI.
+
+AI Usage
+
+Only call the Groq model when column names are unclear.
+
+Send: - CSV headers - First 5 sample rows
+
+Ask the model to return JSON mapping headers to CRM fields.
+
+Example:
+
+{ “Client”: “name”, “Cell”: “mobile_without_country_code”, “Discussion”:
+“crm_note” }
+
+Use this mapping for every remaining row.
+
+Do NOT send every row to AI just for column mapping.
+
+Row Processing
+
+After mapping:
+
+-   Extract fields locally.
+-   Use AI only for fields requiring reasoning, such as:
+    -   crm_status from notes
+    -   cleaning ambiguous values
+
+Batch rows (around 25 rows per request) for semantic extraction.
+
+Validation
+
+After AI response:
+
+-   Validate emails.
+-   Normalize phone numbers.
+-   Separate country code if possible.
+-   Ensure crm_status is one of:
+    -   GOOD_LEAD_FOLLOW_UP
+    -   DID_NOT_CONNECT
+    -   BAD_LEAD
+    -   SALE_DONE
+
+Skip rows that contain neither email nor phone.
+
+Frontend
+
+Screens: 1. Upload CSV 2. Preview Table 3. Confirm Import 4. Processing
+with progress bar 5. Final Results
+
+Show: - Imported records - Skipped records - Total imported - Total
+skipped
+
+Keep the UI clean and responsive.
+
+API
+
+POST /import
+
+Input: - Parsed CSV records
+
+Output: - Extracted CRM records - Import count - Skip count
+
+AI Prompt
+
+You are an information extraction engine.
+
+Return ONLY valid JSON.
+
+Map CSV fields to the CRM schema.
+
+Do not hallucinate.
+
+Unknown fields should be null.
+
+Use only the allowed crm_status values.
+
+Skip rows without email and phone.
+
+General Guidelines
+
+-   Keep the code simple.
+-   Avoid unnecessary abstractions.
+-   Write clean, readable TypeScript.
+-   Handle errors gracefully.
+-   Keep the project easy to understand and production-ready.

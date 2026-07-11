@@ -1,26 +1,137 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-paper: oklch(97% 0.008 265); /* Cool bone with violet pull */
+  --color-ink: oklch(18% 0.014 265); /* Near-black, cool */
+  --color-ink-muted: oklch(45% 0.012 265); /* Muted slate */
+  
+  --color-accent: oklch(46% 0.24 268); /* Deep violet-indigo */
+  --color-accent-2: oklch(68% 0.16 18); /* Coral chord (red end of spectrum) */
+  --color-glow: oklch(58% 0.22 268 / 0.12); /* Prism refraction glow */
+  --color-paper-emit: oklch(46% 0.24 268 / 0.03); /* Faint refraction wash */
+  --rule-blueprint: oklch(18% 0.014 265 / 0.06); /* Light grid hairline */
+
+  --font-display: var(--font-instrument-serif);
+  --font-body: var(--font-geist-sans);
+  --font-label: var(--font-geist-mono);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-paper: var(--color-paper);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-2: var(--color-accent-2);
+  --color-blueprint: var(--rule-blueprint);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body), ui-sans-serif, system-ui;
+  text-transform: lowercase; /* Total lowercase prose commitment */
+  overflow-x: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mono labels override back to UPPERCASE - The only uppercase surface */
+.mono-label,
+.eyebrow,
+.callout,
+.meter__label,
+.stat__label,
+.card__eyebrow {
+  font-family: var(--font-label), ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase !important;
+  color: var(--color-ink);
+  opacity: 0.75;
+}
+
+/* Display Typography */
+.hero__title {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 4vw + 1rem, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  text-transform: lowercase;
+}
+
+.hero__title em {
+  font-style: normal; /* No italics in headlines */
+  color: var(--color-accent-2);
+  position: relative;
+  white-space: nowrap;
+}
+
+.hero__title em::after {
+  content: "";
+  position: absolute;
+  left: 0.05em;
+  right: 0.05em;
+  bottom: 0.06em;
+  height: 1px;
+  background: var(--color-accent-2);
+  transform-origin: left;
+  animation: pivot-underline 320ms cubic-bezier(0.16, 1, 0.3, 1) 400ms backwards;
+}
+
+@keyframes pivot-underline {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* Blueprint Grid Background */
+.blueprint-grid {
+  background:
+    linear-gradient(var(--rule-blueprint) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--rule-blueprint) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(50% 50% at 75% 30%, var(--color-paper-emit) 0%, transparent 70%),
+    var(--color-paper);
+}
+
+/* Hairline card with light inner refractions */
+.hairline-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid oklch(18% 0.014 265 / 0.08);
+  box-shadow: 0 4px 20px -2px oklch(18% 0.014 265 / 0.02);
+  transition: all 0.22s ease-out;
+}
+
+.hairline-card:hover {
+  border-color: oklch(46% 0.24 268 / 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px -4px oklch(18% 0.014 265 / 0.05);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: oklch(18% 0.014 265 / 0.15);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+/* Progress bar pulse animation */
+@keyframes progress-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.progress-active {
+  animation: progress-pulse 2s infinite ease-in-out;
 }
